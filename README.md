@@ -1,7 +1,7 @@
 # Range access estimate accuracy test
 
 Measures how accurate the optimizer's range access row estimates are, as
-described in `../range-access-accuracy.txt`. The script builds random datasets,
+described in `prompt/range-access-accuracy.txt`. The script builds random datasets,
 runs `ANALYZE FORMAT=JSON` queries against them, and records the estimated
 `rows` alongside the actual `r_rows`.
 
