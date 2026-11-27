@@ -40,9 +40,9 @@ client/mariadb-admin -uroot -S mysql-test/var/tmp/mysqld.1.sock shutdown
 ## Usage
 
 ```
-python3 range_accuracy/range_accuracy.py --datasets 20 --queries-per-dataset 50 --out-dir out
-Rscript range_accuracy/plot_rows_vs_rrows.R out/estimates.csv   # writes out/estimates_xy.png
-Rscript range_accuracy/plot_ratio.R out/ratios.csv              # writes out/ratios_dist.png
+python3 range_accuracy.py --datasets 20 --queries-per-dataset 50 --out-dir out
+Rscript plot_rows_vs_rrows.R out/estimates.csv   # writes out/estimates_xy.png
+Rscript plot_ratio.R out/ratios.csv              # writes out/ratios_dist.png
 ```
 
 Each R script also takes an optional second argument: the output PNG path.
