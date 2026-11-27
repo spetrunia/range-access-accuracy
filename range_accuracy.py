@@ -10,7 +10,7 @@ Repeatedly:
 
 Output (in --out-dir):
   estimates.csv  - one line per query: estimate (rows) vs actual (r_rows)
-  ratios.csv     - r_rows/rows values
+  ratios.csv     - cond_type, rows, r_rows, r_rows/rows
 Plot with plot_rows_vs_rrows.R and plot_ratio.R.
 
 Server: start the in-tree server with InnoDB and Sequence enabled, e.g.
@@ -38,7 +38,7 @@ MAX_DUMMY_KEYPARTS = 6   # 8 + 6 * (100+2) bytes stays below 3072-byte limit
 
 ESTIMATES_HDR = ["dataset", "n_rows", "max_val", "n_keyparts", "cond_type",
                  "access_type", "rows", "r_rows", "ratio", "query"]
-RATIOS_HDR = ["cond_type", "ratio"]
+RATIOS_HDR = ["cond_type", "rows", "r_rows", "ratio"]
 
 
 def log(msg):
@@ -192,7 +192,7 @@ def main():
                                 access, rows, r_rows,
                                 "NA" if ratio is None else ratio, query])
                 if ratio is not None:
-                    ratio_w.writerow([cond_type, ratio])
+                    ratio_w.writerow([cond_type, rows, r_rows, ratio])
                     ds_ratios.append(ratio)
             est_f.flush()
             ratio_f.flush()

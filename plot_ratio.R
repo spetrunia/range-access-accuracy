@@ -8,6 +8,15 @@ outfile <- if (length(args) >= 2) args[2] else sub("\\.csv$", "_dist.png", infil
 
 d <- read.csv(infile, stringsAsFactors = FALSE)
 d <- d[is.finite(d$ratio), ]
+
+# Drop tiny empty ranges (rows<2 and r_rows=0): their ratio is meaningless noise.
+if (all(c("rows", "r_rows") %in% names(d))) {
+  drop <- d$rows < 2 & d$r_rows == 0
+  cat(sprintf("dropping %d datapoints with rows<2 and r_rows=0\n", sum(drop)))
+  d <- d[!drop, ]
+} else {
+  warning("no rows/r_rows columns in input; cannot drop rows<2 & r_rows=0 points")
+}
 d$cond_type <- factor(d$cond_type)
 
 # r_rows can be 0 (empty range); clamp so log2 stays finite.
