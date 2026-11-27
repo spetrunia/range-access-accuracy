@@ -1,0 +1,79 @@
+
+
+Create a script to test accuracy of range access estimates for various
+test datasets.
+Use python.
+
+== Test script ==
+That is, the script should do these steps multiple times:
+
+  1. Pick test dataset parameters.
+  2. Create a table, fill it with test data. This is the dataset.
+  3. Run queries against the dataset.
+  4. Collect range access estimate statistics.
+
+Results from step#4 should be accumulated and eventually produce 
+the final result as described below.
+
+== Test dataset and its parameters ==
+
+The parameters are:
+ - Number of rows in the table (and so in the index being tested)
+ - Index definition.
+ - Data distribution.
+
+=== Number of rows in the table ===
+
+Let's start with a random value between 1000 and 1,000,000.
+
+=== Index definition ===
+
+start with this column:
+
+  col1 BIGINT
+
+This will be used for querying. 
+Toss a coin (p=0.5), and optionally add a dummy key part:
+  
+  col2 VARCHAR(100)
+
+This will just make the index entries larger. It is to be filled with random data.
+
+Toss a coin with p=0.25 and add another dummy key part col3.
+Continue with more dummy keyparts added with probability decreasing twice every time.
+
+==== Distribution for col1 ====
+
+Let's use discrete distribution and unform probability.
+Pick a random number MAX_VAL between 1 and number of rows in the table.
+The values will be numbers in [0, MAX_VAL] range.
+generate uniformly-distributed random values and insert them into the table
+until the required number of rows is reached.
+
+== Queries to run ==
+Run queries in form
+
+analyze format=json select * from tbl where RANGE_COND;
+
+Here RANGE_COND is one of:
+
+  col1= constant
+  col1 BETWEEN constant1 AND constant2 
+  col1 < constant
+  col1 > constant
+
+where the constants are to be generated according to the "Distribution for col1".
+
+== Range estimate statistics ===
+
+The result should be:
+1. a list of (rows, r_rows) pairs.
+   and an R script to make X-Y plot of them.
+
+2. a list of values of (r_rows/rows). 
+  and an R script to plot the distribution of this.
+
+
+
+
+
