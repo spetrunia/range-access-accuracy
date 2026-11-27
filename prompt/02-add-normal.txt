@@ -1,0 +1,10 @@
+Now let's add more distributions. 
+The script should toss a coin to chose which data distribution to use.
+
+Please add support for normal distribution.
+For Normal distribution, pick two random points in 0..max_val range.
+Treat them as (mean-sigma) and (mean+sigma).
+
+Please also add support for binomial distribution.
+Pick a random value of N (number of trials) between 3 and 40 
+pick a random value of p (success probability) between 0 and 1.

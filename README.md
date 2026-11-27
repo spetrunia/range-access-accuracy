@@ -70,6 +70,14 @@ For each dataset:
 1. **Pick parameters.**
    - Row count is uniform in [min-rows, max-rows].
    - `MAX_VAL` is uniform in [1, row count].
+   - The `col1` distribution is uniform, normal or binomial, each with
+     probability 1/3:
+     - uniform: integers in [0, MAX_VAL].
+     - normal: two random points in [0, MAX_VAL] are taken as mean-sigma and
+       mean+sigma. Values are rounded and not clamped, so some fall outside
+       [0, MAX_VAL].
+     - binomial: N (trials) is uniform in [3, 40] and p is uniform in (0, 1).
+       Values are in [0, N]; MAX_VAL is not used.
    - Dummy key parts: `col2` is added with probability 0.5, then `col3` with
      0.25, and so on, halving each time and stopping at the first failed toss.
      The number is capped at 6 to stay under InnoDB's 3072-byte key limit.
@@ -81,11 +89,11 @@ For each dataset:
                     KEY key1(col1, col2, ...)) ENGINE=InnoDB CHARSET=latin1;
    ```
 3. **Fill it** with a single `INSERT ... SELECT ... FROM seq_1_to_N`.
-   - `col1` gets values uniform in [0, MAX_VAL].
+   - `col1` gets values from the chosen distribution, generated in SQL.
    - Dummy columns get random strings of random length 1 to 100.
    - `ANALYZE TABLE` runs afterwards.
 4. **Run the queries.** Each query has one of these conditions, picked at
-   random, with constants uniform in [0, MAX_VAL]:
+   random, with constants drawn from the same distribution as `col1`:
    ```
    col1 = c
    col1 BETWEEN c1 AND c2
@@ -107,9 +115,9 @@ Both files are in `--out-dir`. They are written after each dataset, so an
 interrupted run keeps the data it has collected.
 
 - `estimates.csv`: the list of (rows, r_rows) pairs. Columns:
-  `dataset, n_rows, max_val, n_keyparts, cond_type, access_type, rows, r_rows, ratio, query`.
+  `dataset, n_rows, max_val, n_keyparts, dist, dist_params, cond_type, access_type, rows, r_rows, ratio, query`.
   `ratio` is r_rows/rows (`NA` if rows is 0).
-- `ratios.csv`: the list of r_rows/rows values. Columns: `cond_type, ratio`.
+- `ratios.csv`: the list of r_rows/rows values. Columns: `cond_type, dist, rows, r_rows, ratio`.
 
 ## Notes on interpreting the plots
 
